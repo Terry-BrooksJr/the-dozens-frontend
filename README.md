@@ -14,14 +14,15 @@ the-dozens-frontend/
 ├── css/
 │   └── styles.css         # Main stylesheet
 ├── js/
-│   ├── api-client.js      # API communication layer
+│   ├── api-client.js      # API communication layer (REST v2.0.0 + GraphQL)
 │   ├── component-loader.js # HTML component loader
+│   ├── report-joke.js     # "Report a Joke" form (autocomplete, validation)
 │   └── scripts.js         # Main application logic
 ├── fonts/                 # Custom web fonts
 ├── includes/              # HTML component includes
 │   ├── history-modal.html
 │   ├── joke-reporting-form.html
-│   └── getting-started.html
+│   └── getting-started.html   # "Get Started" API guide modal
 ├── package.json           # Node.js build tools
 └── README.md             # This file
 ```
@@ -31,7 +32,7 @@ the-dozens-frontend/
 ### Prerequisites
 
 - Node.js 16+ (optional, for build tools)
-- The Dozens API running on `http://api.yo-momma.io`
+- The Dozens API, live at `https://api.yo-momma.io` (or your own instance)
 
 ### Development Setup
 
@@ -58,7 +59,7 @@ the-dozens-frontend/
    ```
 
 4. **Access the site:**
-   Open `http://yo-momma.io` in your browser
+   Open `http://localhost:3000` in your browser
 
 ### Production Build
 
@@ -75,25 +76,31 @@ This will:
 
 ### API Base URL
 
-Update the API base URL in the HTML meta tag:
+`js/api-client.js` reads the API base URL from the page's meta tag, and falls
+back to `https://api.yo-momma.io` when a page has none:
 
 ```html
 <meta name="api-base-url" content="https://your-api-domain.com">
 ```
 
-Or modify the `DozensAPIClient` constructor in `js/api-client.js`:
+Or pass it to the `DozensAPIClient` constructor:
 
 ```javascript
 const api = new DozensAPIClient('https://your-api-domain.com');
 ```
 
-### Environment Variables
+### Docker: `API_BASE_URL`
 
-For production deployment, update the following in `index.html`:
+In the Docker image you don't edit files. Set `API_BASE_URL` and
+`docker-entrypoint.sh` rewrites every `https://api.yo-momma.io` in `index.html`,
+`403.html`, `500.html`, `js/api-client.js` and `includes/getting-started.html`
+(meta tags, API menu links and the Get Started docs) when the container starts:
 
-- API endpoints (Swagger, GraphQL, etc.)
-- Highlight.io project ID
-- External service URLs
+```bash
+docker run -e API_BASE_URL=https://staging-api.example.com -p 8080:80 the-dozens-frontend
+```
+
+The script logs `[OK]` per file, and `[WARN]` if a file contains neither URL.
 
 ## 📦 Dependencies
 
@@ -114,36 +121,79 @@ For production deployment, update the following in `index.html`:
 
 ## 🌐 API Integration
 
-The frontend communicates with the Django REST API through the `DozensAPIClient` class:
+The frontend talks to the Django REST API through the `DozensAPIClient` class
+(a global instance is available as `window.dozensAPI`). It targets the versioned
+**v2.0.0** routes; the older unversioned routes are deprecated and not used.
+The full contract is the OpenAPI schema: [Swagger UI](https://api.yo-momma.io/api/swagger/)
+· [ReDoc](https://api.yo-momma.io/api/redoc/) · [schema](https://api.yo-momma.io/api/schema/).
 
 ```javascript
-// Get random joke
+// Random clean joke from the "poor" category (key "P" or name "poor")
 const joke = await dozensAPI.getRandomInsult({ category: 'P', nsfw: false });
+// → { content, reference_id, category, nsfw, status, added, by }
 
-// Get all categories
-const categories = await dozensAPI.getCategories();
+// Categories grouped by theme
+const { results: themes } = await dozensAPI.getCategories();
 
-// Report a joke
+// Report a joke for review
 await dozensAPI.reportJoke({
-    insult_id: 'GIGGLE_123',
-    review_type: 'inappropriate',
-    rationale_for_review: 'Contains offensive content'
+    insult_reference_id: 'CHUCKLE_Nzkw',
+    review_type: 'RE',            // RE, RC, RX-Q, RX-D or RX-M (see below)
+    anonymous: true,
+    rationale_for_review: 'This joke is explicit and should be marked NSFW so it stays out of clean results.'
 });
+// → { status: 'SUCCESS', github_url: 'https://github.com/...' }
 ```
 
 ### Available API Methods
 
-- `getRandomInsult(filters)` - Get random joke with optional filters
-- `getCategories()` - Get all joke categories
-- `getInsultsByCategory(category, filters)` - Get jokes by category
-- `getAllInsults(filters)` - Get paginated list of all jokes
-- `getInsult(referenceId)` - Get specific joke by ID
-- `reportJoke(data)` - Report inappropriate content
-- `createInsult(data, token)` - Create new joke (auth required)
-- `updateInsult(id, data, token)` - Update joke (auth required)
-- `deleteInsult(id, token)` - Delete joke (auth required)
-- `login(username, password)` - Authenticate user
-- `logout(token)` - End user session
+| Method | Request | Auth |
+|--------|---------|------|
+| `getRandomInsult({category, nsfw})` | `GET /api/v2.0.0/insults/random/` | — |
+| `getAllInsults({category, nsfw, page})` | `GET /api/v2.0.0/insults/` (10 per page) | — |
+| `getInsultsByCategory(category, {nsfw, page})` | `GET /api/v2.0.0/categories/{category}/insults/` | — |
+| `getInsult(referenceId, token?)` | `GET /api/v2.0.0/insults/{reference_id}/` | optional (see your own pending jokes) |
+| `getCategories()` | `GET /api/v2.0.0/categories/` | — |
+| `getReferenceIds({search, page})` | `GET /api/v2.0.0/insults/reference-ids/` | — |
+| `reportJoke(data)` | `POST /api/v2.0.0/reports/` | — |
+| `createInsult(data, token)` | `POST /api/v2.0.0/insults/` | token |
+| `getMyInsults(token, {page})` | `GET /api/v2.0.0/insults/me/` | token |
+| `updateInsult(referenceId, data, token)` | `PUT /api/v2.0.0/insults/{reference_id}/` | token (owner) |
+| `patchInsult(referenceId, data, token)` | `PATCH /api/v2.0.0/insults/{reference_id}/` | token (owner) |
+| `deleteInsult(referenceId, token)` | `DELETE /api/v2.0.0/insults/{reference_id}/` | token (owner) |
+| `register(email, username, password)` | `POST /auth/users/` | — |
+| `login(username, password)` | `POST /auth/token/login/` → `{auth_token}` | — |
+| `logout(token)` | `POST /auth/token/logout/` | token |
+| `graphqlQuery(query, variables)` | `POST /graphql/` (read-only) | — |
+
+- `category` takes a key (`P`) or a name (`poor`), case-insensitive; an unknown one returns `400`.
+- `nsfw`: `true` = explicit only, `false` = clean only, omit for both.
+- Report `review_type`: `RE` reclassify (NSFW flag), `RC` recategorize, `RX-Q` remove (quality),
+  `RX-D` remove (duplicate), `RX-M` remove (malicious). `rationale_for_review` needs 70+ characters;
+  non-anonymous reports need `reporter_first_name` and `reporter_last_name`.
+- New and edited jokes go to moderation (`Pending - New`) before they're public.
+- GraphQL's `randomInsult` and `insultsByCategory` take the category **key** (`P`), not the name.
+
+### Errors
+
+Every method returns a Promise of the parsed JSON body (`null` for `204 No Content`).
+A non-2xx response rejects with a `DozensAPIError` carrying `status` and `data`
+(the parsed error body):
+
+```javascript
+try {
+    await dozensAPI.reportJoke(payload);
+} catch (error) {
+    if (error.status === 400) console.log(error.data.errors);   // reasons, by field
+    if (error.status === 429) console.log('Rate limited; see the Retry-After header');
+}
+```
+
+### Rate limits
+
+Anonymous requests are limited to **4 per minute** on most endpoints. Random jokes
+and reference-ID lookups aren't limited, and requests with a token don't count
+against the anonymous limit. Over the limit, the API returns `429` with `Retry-After`.
 
 ## 🎨 Customization
 
@@ -236,8 +286,8 @@ Ensure your Django API includes the frontend domain in CORS settings:
 ```python
 # In Django settings.py
 CORS_ALLOWED_ORIGINS = [
-    "https://your-frontend-domain.com",
-    "http://yo-momma.io",  # Development
+    "https://yo-momma.io",
+    "http://localhost:3000",  # Development (npm run dev)
 ]
 ```
 
@@ -260,14 +310,12 @@ CORS_ALLOWED_ORIGINS = [
    - Verify Bootstrap CSS is loading
    - Check for CSS syntax errors
 
-### Debug Mode
+### Debugging API calls
 
-Enable debug logging in the browser console:
-
-```javascript
-// In browser console
-dozensAPI.debug = true;
-```
+Failed requests are logged to the browser console as `API Request failed:` with
+the `DozensAPIError` (status and response body). In the Network tab, a response
+with a `Deprecation: true` header means something is still calling a pre-v2.0.0
+route; its `Link` header names the replacement.
 
 ## 📝 Contributing
 
@@ -285,8 +333,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 🤝 Support
 
-- **Documentation:** [API Documentation](http://api.yo-momma.io/api/schema/redoc/)
-- **Issues:** [GitHub Issues](https://github.com/your-username/the-dozens-frontend/issues)
+- **Documentation:** [API Documentation (ReDoc)](https://api.yo-momma.io/api/redoc/)
+- **Issues:** [GitHub Issues](https://github.com/Terry-BrooksJr/the-dozens-frontend/issues)
 - **Email:** terry@brooksjr.com
 
 ## 🔄 Migration from Django Templates

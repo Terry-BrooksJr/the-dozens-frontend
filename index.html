@@ -63,9 +63,11 @@
               crossorigin="anonymous">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.17.4/dist/css/uikit.min.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-        <link rel="stylesheet" href="https://dozens.nyc3.cdn.digitaloceanspaces.com/static/js/jquery_ui/jquery-ui.min.css">
-       <link rel="stylesheet" href="https://dozens.nyc3.cdn.digitaloceanspaces.com/static/js/jquery_ui/jquery-ui.structure.min.css">
-       <link rel="stylesheet" href="https://dozens.nyc3.cdn.digitaloceanspaces.com/static/js/jquery_ui/jquery-ui.theme.min.css">
+        <!-- jQuery UI (report form autocomplete). The old DigitalOcean Spaces bucket no longer exists. -->
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/jquery-ui@1.13.3/dist/themes/base/jquery-ui.min.css"
+              integrity="sha384-/sabCyiqgk1iEAFRWfrrAxK3GOpHCGe5cImfsl4N9OuY5ye83XpTAmFnMA27d7xw"
+              crossorigin="anonymous">
         <link rel="stylesheet" href="./css/styles.css">
 
         <!-- External JS -->
@@ -144,7 +146,7 @@
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <a class="dropdown-item" href="https://api.yo-momma.io/api/redoc/">
+                                                    <a class="dropdown-item" target="_blank" href="https://api.yo-momma.io/api/redoc/">
                                                         <img class="api-nav-img" src="./assets/redoc.png" alt="redoc_logo" />
                                                         Documentation
                                                     </a>
@@ -289,7 +291,7 @@
                                                     <div class="card-body">
                                                         <h5 class="card-title">Framework</h5>
                                                         <p class="card-text">Django REST Framework</p>
-                                                        <p>Django REST Framework (DRF) powers routing, serialization, validation, auth, throttling, filtering, and pagination—plus auto OpenAPI docs via drf-spectacular (Swagger & Postman).</p>
+                                                        <p>Django REST Framework (DRF) powers routing, serialization, validation, auth, throttling, filtering, and pagination—plus auto-generated OpenAPI docs via drf-spectacular (Swagger UI & ReDoc).</p>
                                                         <a href="https://www.django-rest-framework.org/" rel="external"
                                                            target="_blank" class="card-link">More on DRF</a>
                                                     </div>
@@ -385,7 +387,7 @@
                                                 <div id="features-dual-formats" class="accordion-collapse collapse"
                                                      aria-labelledby="headingTwo" data-bs-parent="#key-features-accordion">
                                                     <div class="accordion-body">
-                                                        In addition to the REST API, we offer a GraphQL API version,
+                                                        In addition to the REST API, we offer a read-only GraphQL API,
                                                         providing flexibility and convenience for developers who prefer this modern approach to querying data.
                                                     </div>
                                                 </div>
@@ -395,14 +397,15 @@
                                                     <button class="accordion-button collapsed" type="button"
                                                             data-bs-toggle="collapse" data-bs-target="#feature-rate-limiting"
                                                             aria-expanded="false" aria-controls="feature-rate-limiting">
-                                                        Generous Rate Limiting
+                                                        Fair-Use Rate Limiting
                                                     </button>
                                                 </h2>
                                                 <div id="feature-rate-limiting" class="accordion-collapse collapse"
                                                      aria-labelledby="headingThree" data-bs-parent="#key-features-accordion">
                                                     <div class="accordion-body">
-                                                        Protects against abuse and ensures fair usage by implementing
-                                                        robust rate limiting, making sure your application's performance remains optimal even under high traffic.
+                                                        Anonymous requests are limited to 4 per minute on most endpoints, which keeps the API
+                                                        responsive for everyone. Random jokes and reference-ID lookups aren't limited. Over the
+                                                        limit, the API answers 429 with a Retry-After header telling you when to try again.
                                                     </div>
                                                 </div>
                                             </div>
@@ -426,7 +429,9 @@
                     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
                     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
                     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
-                    <script src="https://dozens.nyc3.cdn.digitaloceanspaces.com/static/js/jquery_ui/jquery-ui.min.js"></script>
+                    <script src="https://cdn.jsdelivr.net/npm/jquery-ui@1.13.3/dist/jquery-ui.min.js"
+                            integrity="sha384-oVpH0DXO9nadZxTmPSQo3YwWqfN/Up9aRDHCxLrw8A2LjkFNcM/XILw4KGMaL95z"
+                            crossorigin="anonymous"></script>
 
                     <!-- API Client -->
                     <script src="./js/api-client.js"></script>

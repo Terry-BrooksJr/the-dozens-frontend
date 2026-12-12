@@ -59,8 +59,8 @@
                             <i class="fa-solid fa-circle-info gs-callout-icon"></i>
                             <div>
                                 <strong>Developer-friendly by design.</strong>
-                                The Yo' Momma Jokes API offers clean, well-documented endpoints with clear error messages,
-                                generous rate limiting, and dual REST + GraphQL interfaces — so you can get laughing in minutes.
+                                The Yo' Momma Jokes API offers versioned, documented endpoints with clear error messages
+                                and both REST and GraphQL interfaces, so you can get laughing in minutes.
                             </div>
                         </div>
 
@@ -70,28 +70,28 @@
                                 <div class="gs-feature-card">
                                     <i class="fa-solid fa-shuffle gs-feature-icon"></i>
                                     <h6>Random Jokes</h6>
-                                    <p>Fetch a random Yo' Momma joke on demand — no auth required for read access.</p>
+                                    <p>Fetch a random Yo' Momma joke on demand. No account needed to read jokes.</p>
                                 </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <div class="gs-feature-card">
                                     <i class="fa-solid fa-filter gs-feature-icon"></i>
-                                    <h6>Filter by Category & NSFW</h6>
-                                    <p>Narrow results by joke category and explicit content flag to match your audience.</p>
+                                    <h6>Filter by Category &amp; NSFW</h6>
+                                    <p>Narrow results by joke category and explicit-content flag to match your audience.</p>
                                 </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <div class="gs-feature-card">
                                     <i class="fa-brands fa-connectdevelop gs-feature-icon"></i>
                                     <h6>REST &amp; GraphQL</h6>
-                                    <p>Choose between a traditional REST API or the modern GraphQL interface — same data, your preference.</p>
+                                    <p>Use the REST API, or query the same jokes through the read-only GraphQL API.</p>
                                 </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <div class="gs-feature-card">
                                     <i class="fa-solid fa-plus-circle gs-feature-icon"></i>
                                     <h6>Contribute Jokes</h6>
-                                    <p>Create an account to submit new jokes and help grow the collection.</p>
+                                    <p>Create an account to submit new jokes. A moderator reviews each one before it goes public.</p>
                                 </div>
                             </div>
                         </div>
@@ -99,12 +99,42 @@
                         <h4 class="gs-section-title">Base URL</h4>
                         <div class="gs-endpoint-row">
                             <span class="gs-method-badge gs-method-get">BASE</span>
-                            <code class="gs-endpoint-code">http://api.yo-momma.io/api/</code>
+                            <code class="gs-endpoint-code">https://api.yo-momma.io</code>
+                        </div>
+                        <div class="table-responsive mt-2 mb-3">
+                            <table class="table table-sm gs-param-table">
+                                <thead>
+                                    <tr>
+                                        <th>Path prefix</th>
+                                        <th>What lives there</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>/api/v2.0.0/</code></td>
+                                        <td>Jokes, categories and reports (the REST API, version 2.0.0)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/auth/</code></td>
+                                        <td>Registration and API tokens</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/graphql/</code></td>
+                                        <td>The GraphQL API</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
 
                         <div class="gs-tip">
                             <i class="fa-solid fa-lightbulb"></i>
-                            <span><strong>Just here to read jokes?</strong> Skip ahead to <strong>Step 3: Get Jokes</strong> — no account needed.</span>
+                            <span><strong>Just here to read jokes?</strong> Skip ahead to <strong>Step 3: Get Jokes</strong>. No account needed.</span>
+                        </div>
+                        <div class="gs-tip mt-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>The older routes without a version (like <code>/api/insults/random/</code>) still answer, but they're
+                                deprecated: their responses carry a <code>Deprecation: true</code> header. Use the
+                                <code>/api/v2.0.0/</code> routes.</span>
                         </div>
                     </div>
 
@@ -123,6 +153,7 @@
                             <span class="gs-method-badge gs-method-post">POST</span>
                             <code class="gs-endpoint-code">/auth/users/</code>
                         </div>
+                        <p class="text-muted mt-2">Your account works right away, and we'll send you a welcome email.</p>
 
                         <div class="row g-3 mt-2">
                             <div class="col-12 col-lg-6">
@@ -138,9 +169,9 @@
                                     Response <span class="badge bg-success ms-1">201 Created</span>
                                 </h6>
                                 <pre class="gs-code-block"><code>{
-  "id": 12,
+  "email": "user@example.com",
   "username": "dozens_lover",
-  "email": "user@example.com"
+  "id": 12
 }</code></pre>
                             </div>
                         </div>
@@ -172,7 +203,49 @@
 
                         <div class="gs-tip mt-3">
                             <i class="fa-solid fa-key"></i>
-                            <span>Include your token in the <code>Authorization</code> header as <code>Token 9944b09199c62bcf...</code> for all write requests.</span>
+                            <span>Send your token in the <code>Authorization</code> header as <code>Token 9944b09199c62bcf...</code>
+                                on every request that needs an account. To log out, <code>POST /auth/token/logout/</code>
+                                with that header; it deletes the token (<code>204 No Content</code>).</span>
+                        </div>
+
+                        <h5 class="gs-section-title mt-4">Submit a Joke</h5>
+                        <div class="gs-endpoint-row">
+                            <span class="gs-method-badge gs-method-post">POST</span>
+                            <code class="gs-endpoint-code">/api/v2.0.0/insults/</code>
+                            <span class="badge gs-badge-auth ms-1">Token</span>
+                        </div>
+                        <p class="text-muted mt-2">The joke must start like <em>"Yo momma is so…"</em> (<em>"Yo mama's so…"</em>,
+                            <em>"Yo daddy so…"</em> and similar spellings work too). <code>category</code> takes a key or name.</p>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-12 col-lg-6">
+                                <h6 class="gs-block-label">Request Body</h6>
+                                <pre class="gs-code-block"><code>{
+  "content": "Yo momma is so slow she got a speeding ticket in 2031.",
+  "category": "F",
+  "nsfw": false
+}</code></pre>
+                            </div>
+                            <div class="col-12 col-lg-6">
+                                <h6 class="gs-block-label">
+                                    Response <span class="badge bg-success ms-1">201 Created</span>
+                                </h6>
+                                <pre class="gs-code-block"><code>{
+  "reference_id": "GIGGLE_Mw==",
+  "category": "fat",
+  "content": "Yo momma is so slow...",
+  "nsfw": false,
+  "status": "Pending - New",
+  "added_by": "dozens_lover",
+  "added_on": "3 hours ago"
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="gs-tip mt-3">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            <span>New jokes stay <strong>Pending</strong> until a moderator approves them, and editing a live joke
+                                sends it back to review. Track your submissions with <code>GET /api/v2.0.0/insults/me/</code>.</span>
                         </div>
                     </div>
 
@@ -189,7 +262,7 @@
                         <h5 class="gs-section-title mt-4">Get a Random Joke</h5>
                         <div class="gs-endpoint-row">
                             <span class="gs-method-badge gs-method-get">GET</span>
-                            <code class="gs-endpoint-code">/api/insults/random/</code>
+                            <code class="gs-endpoint-code">/api/v2.0.0/insults/random/</code>
                         </div>
 
                         <h6 class="gs-block-label mt-3">Optional Query Parameters</h6>
@@ -208,13 +281,15 @@
                                         <td><code>category</code></td>
                                         <td>string</td>
                                         <td><code>P</code></td>
-                                        <td>Filter by joke category (e.g. P = Poor)</td>
+                                        <td>Category key (<code>P</code>) or name (<code>poor</code>), any capitalization.
+                                            An unknown category returns <code>400</code>.</td>
                                     </tr>
                                     <tr>
                                         <td><code>nsfw</code></td>
                                         <td>boolean</td>
                                         <td><code>false</code></td>
-                                        <td>Include explicit content (<code>true</code>) or keep it clean (<code>false</code>)</td>
+                                        <td><code>true</code> returns only explicit jokes, <code>false</code> only clean ones.
+                                            Leave it out to get both.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -223,7 +298,7 @@
                         <h6 class="gs-block-label">Example Request</h6>
                         <div class="gs-endpoint-row mb-3">
                             <span class="gs-method-badge gs-method-get">GET</span>
-                            <code class="gs-endpoint-code">/api/insults/random/?category=P&amp;nsfw=false</code>
+                            <code class="gs-endpoint-code">/api/v2.0.0/insults/random/?category=P&amp;nsfw=false</code>
                         </div>
 
                         <div class="row g-3">
@@ -232,34 +307,65 @@
                                     Response <span class="badge bg-success ms-1">200 OK</span>
                                 </h6>
                                 <pre class="gs-code-block"><code>{
-  "reference_id": "GIGGLE_ABC123",
-  "content": "Yo mama is so poor, she
-    can't even afford to pay
-    attention.",
-  "category": "Poor",
+  "content": "Yo momma is so poor... the roaches pay the light bill!",
+  "reference_id": "CHUCKLE_OTQ5",
+  "category": "poor",
   "nsfw": false,
-  "added_by": "John D.",
-  "added_on": "2 days ago"
+  "status": "A",
+  "added": "4 months ago",
+  "by": "terry-brooksjr"
 }</code></pre>
+                                <p class="text-muted small mt-2"><code>status</code> <code>A</code> means Active, <code>added</code>
+                                    is how long ago it was added, and <code>by</code> is who submitted it.</p>
                             </div>
                             <div class="col-12 col-lg-6">
-                                <h6 class="gs-block-label">Headers</h6>
-                                <pre class="gs-code-block"><code>Content-Type: application/json</code></pre>
+                                <h6 class="gs-block-label">Request Header (optional)</h6>
+                                <pre class="gs-code-block"><code>Accept: application/json</code></pre>
                                 <h6 class="gs-block-label mt-3">cURL Example</h6>
                                 <pre class="gs-code-block"><code>curl -X GET \
-  "http://api.yo-momma.io/api/\
-insults/random/?nsfw=false" \
-  -H "Content-Type: \
+  "https://api.yo-momma.io/\
+api/v2.0.0/insults/random/\
+?nsfw=false" \
+  -H "Accept: \
 application/json"</code></pre>
                             </div>
                         </div>
 
-                        <h5 class="gs-section-title mt-4">List All Jokes</h5>
+                        <h5 class="gs-section-title mt-4">List Jokes</h5>
                         <div class="gs-endpoint-row">
                             <span class="gs-method-badge gs-method-get">GET</span>
-                            <code class="gs-endpoint-code">/api/insults/</code>
+                            <code class="gs-endpoint-code">/api/v2.0.0/insults/</code>
                         </div>
-                        <p class="text-muted mt-2">Returns a paginated list of all jokes. Supports the same <code>category</code> and <code>nsfw</code> query parameters.</p>
+                        <p class="text-muted mt-2">Returns 10 jokes per page; ask for more with <code>?page=2</code>.
+                            Takes the same <code>category</code> and <code>nsfw</code> parameters.</p>
+                        <pre class="gs-code-block"><code>{
+  "count": 34,
+  "next": "https://api.yo-momma.io/api/v2.0.0/insults/?category=P&amp;page=2",
+  "previous": null,
+  "results": [ { ...joke... }, ... ],
+  "total_count": 34,
+  "timestamp": "2026-10-16T10:04:39+00:00"
+}</code></pre>
+
+                        <h5 class="gs-section-title mt-4">Browse by Category</h5>
+                        <div class="gs-endpoint-row">
+                            <span class="gs-method-badge gs-method-get">GET</span>
+                            <code class="gs-endpoint-code">/api/v2.0.0/categories/</code>
+                        </div>
+                        <p class="text-muted mt-2">Every category, grouped by theme, with its key, name and joke count. Then list the
+                            jokes in one category (key or name):</p>
+                        <div class="gs-endpoint-row">
+                            <span class="gs-method-badge gs-method-get">GET</span>
+                            <code class="gs-endpoint-code">/api/v2.0.0/categories/{category}/insults/</code>
+                        </div>
+
+                        <h5 class="gs-section-title mt-4">Get One Joke</h5>
+                        <div class="gs-endpoint-row">
+                            <span class="gs-method-badge gs-method-get">GET</span>
+                            <code class="gs-endpoint-code">/api/v2.0.0/insults/{reference_id}/</code>
+                        </div>
+                        <p class="text-muted mt-2">Look a joke up by its reference ID, e.g. <code>CHUCKLE_Nzkw</code>. Only active jokes
+                            are public (plus your own, with a token); anything else returns <code>404</code>.</p>
                     </div>
 
                     <!-- Tab 4: Quick Reference -->
@@ -268,7 +374,7 @@ application/json"</code></pre>
                             <span class="gs-step-number-lg">4</span>
                             <div>
                                 <h4 class="mb-1">Quick Reference</h4>
-                                <p class="text-muted mb-0 fs-sm">All key endpoints at a glance.</p>
+                                <p class="text-muted mb-0 fs-sm">Every endpoint at a glance. Paths are relative to <code>https://api.yo-momma.io</code>.</p>
                             </div>
                         </div>
 
@@ -286,27 +392,73 @@ application/json"</code></pre>
                                 <tbody>
                                     <tr>
                                         <td><span class="gs-method-badge gs-method-get">GET</span></td>
-                                        <td><code>/api/insults/</code></td>
+                                        <td><code>/api/v2.0.0/insults/</code></td>
                                         <td><span class="badge bg-secondary">None</span></td>
-                                        <td>List all jokes (paginated)</td>
+                                        <td>List jokes, 10 per page (<code>category</code>, <code>nsfw</code>, <code>page</code>)</td>
                                     </tr>
                                     <tr>
                                         <td><span class="gs-method-badge gs-method-get">GET</span></td>
-                                        <td><code>/api/insults/random/</code></td>
+                                        <td><code>/api/v2.0.0/insults/random/</code></td>
                                         <td><span class="badge bg-secondary">None</span></td>
-                                        <td>Fetch a random joke</td>
+                                        <td>Fetch a random joke (<code>category</code>, <code>nsfw</code>)</td>
                                     </tr>
                                     <tr>
                                         <td><span class="gs-method-badge gs-method-get">GET</span></td>
-                                        <td><code>/api/insults/{id}/</code></td>
+                                        <td><code>/api/v2.0.0/insults/{reference_id}/</code></td>
                                         <td><span class="badge bg-secondary">None</span></td>
-                                        <td>Get a specific joke by ID</td>
+                                        <td>Get one joke by its reference ID</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-get">GET</span></td>
+                                        <td><code>/api/v2.0.0/categories/</code></td>
+                                        <td><span class="badge bg-secondary">None</span></td>
+                                        <td>List categories, grouped by theme</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-get">GET</span></td>
+                                        <td><code>/api/v2.0.0/categories/{category}/insults/</code></td>
+                                        <td><span class="badge bg-secondary">None</span></td>
+                                        <td>List the jokes in one category</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-get">GET</span></td>
+                                        <td><code>/api/v2.0.0/insults/reference-ids/</code></td>
+                                        <td><span class="badge bg-secondary">None</span></td>
+                                        <td>List active joke IDs, 10 per page (<code>search</code>, <code>page</code>)</td>
                                     </tr>
                                     <tr>
                                         <td><span class="gs-method-badge gs-method-post">POST</span></td>
-                                        <td><code>/api/insults/</code></td>
+                                        <td><code>/api/v2.0.0/reports/</code></td>
+                                        <td><span class="badge bg-secondary">None</span></td>
+                                        <td>Report a joke for moderator review</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-post">POST</span></td>
+                                        <td><code>/api/v2.0.0/insults/</code></td>
                                         <td><span class="badge gs-badge-auth">Token</span></td>
-                                        <td>Submit a new joke</td>
+                                        <td>Submit a new joke (goes to review)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-get">GET</span></td>
+                                        <td><code>/api/v2.0.0/insults/me/</code></td>
+                                        <td><span class="badge gs-badge-auth">Token</span></td>
+                                        <td>List your own submissions, whatever their status</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="gs-method-badge gs-method-put">PUT</span>
+                                            <span class="gs-method-badge gs-method-patch">PATCH</span>
+                                        </td>
+                                        <td><code>/api/v2.0.0/insults/{reference_id}/</code></td>
+                                        <td><span class="badge gs-badge-auth">Token</span></td>
+                                        <td>Edit your joke (it goes back to review). Pending, flagged, rejected or removed
+                                            jokes can't be edited: <code>409</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-delete">DELETE</span></td>
+                                        <td><code>/api/v2.0.0/insults/{reference_id}/</code></td>
+                                        <td><span class="badge gs-badge-auth">Token</span></td>
+                                        <td>Delete your joke</td>
                                     </tr>
                                     <tr>
                                         <td><span class="gs-method-badge gs-method-post">POST</span></td>
@@ -318,13 +470,25 @@ application/json"</code></pre>
                                         <td><span class="gs-method-badge gs-method-post">POST</span></td>
                                         <td><code>/auth/token/login/</code></td>
                                         <td><span class="badge bg-secondary">None</span></td>
-                                        <td>Obtain auth token</td>
+                                        <td>Obtain an auth token</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-post">POST</span></td>
+                                        <td><code>/auth/token/logout/</code></td>
+                                        <td><span class="badge gs-badge-auth">Token</span></td>
+                                        <td>Log out (deletes your token)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="gs-method-badge gs-method-post">POST</span></td>
+                                        <td><code>/graphql/</code></td>
+                                        <td><span class="badge bg-secondary">None</span></td>
+                                        <td>GraphQL API (read-only queries)</td>
                                     </tr>
                                     <tr>
                                         <td><span class="gs-method-badge gs-method-get">GET</span></td>
-                                        <td><code>/graphql</code></td>
+                                        <td><code>/graphql/playground/</code></td>
                                         <td><span class="badge bg-secondary">None</span></td>
-                                        <td>GraphQL playground &amp; endpoint</td>
+                                        <td>GraphQL playground in your browser</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -334,28 +498,52 @@ application/json"</code></pre>
                         <div class="row g-3 mb-3">
                             <div class="col-6 col-md-3">
                                 <div class="gs-rate-card">
-                                    <div class="gs-rate-number">100</div>
-                                    <div class="gs-rate-label">req/day<br><small>Anonymous</small></div>
+                                    <div class="gs-rate-number">60</div>
+                                    <div class="gs-rate-label">req/min<br><small>Anonymous</small></div>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="gs-rate-card gs-rate-card-auth">
-                                    <div class="gs-rate-number">1,000</div>
-                                    <div class="gs-rate-label">req/day<br><small>Authenticated</small></div>
+                                    <div class="gs-rate-number">120</div>
+                                    <div class="gs-rate-label">req/min<br><small>Authenticated</small></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="gs-rate-card">
+                                    <div class="gs-rate-number">5</div>
+                                    <div class="gs-rate-label">req/min<br><small>Log in, sign-up &amp; password reset</small></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="gs-rate-card">
+                                    <div class="gs-rate-number">No limit</div>
+                                    <div class="gs-rate-label">Random jokes<br><small>&amp; reference IDs</small></div>
                                 </div>
                             </div>
                         </div>
+                        <p class="text-muted">Anonymous requests are counted by IP address, and requests sent with a token
+                            per user. Joke reports are limited to 10 an hour, since each one opens a GitHub issue.
+                            GET responses are cached for up to 10 minutes, and a cached response doesn't count.
+                            Over the limit, the API answers <code>429 Too Many Requests</code> with a
+                            <code>Retry-After</code> header.</p>
 
                         <h5 class="gs-section-title">Explore the Docs</h5>
                         <div class="row g-3">
-                            <div class="col-12 col-md-4">
-                                <a href="http://api.yo-momma.io/api/swagger/" target="_blank" rel="noopener noreferrer" class="gs-doc-link">
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <a href="https://api.yo-momma.io/api/swagger/" target="_blank" rel="noopener noreferrer" class="gs-doc-link">
                                     <img src="./assets/swagger_icon.png" alt="Swagger" class="gs-doc-img">
                                     <span>Swagger UI</span>
                                     <i class="fa-solid fa-arrow-up-right-from-square ms-1 fa-xs"></i>
                                 </a>
                             </div>
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <a href="https://api.yo-momma.io/api/redoc/" target="_blank" rel="noopener noreferrer" class="gs-doc-link">
+                                    <img src="./assets/redoc.png" alt="ReDoc" class="gs-doc-img">
+                                    <span>ReDoc</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square ms-1 fa-xs"></i>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-3">
                                 <a href="https://www.postman.com/terryabrooksjr/the-roast-api-yo-mama-jokes/overview"
                                    target="_blank" rel="noopener noreferrer" class="gs-doc-link">
                                     <img src="./assets/postman_logo.png" alt="Postman" class="gs-doc-img">
@@ -363,8 +551,8 @@ application/json"</code></pre>
                                     <i class="fa-solid fa-arrow-up-right-from-square ms-1 fa-xs"></i>
                                 </a>
                             </div>
-                            <div class="col-12 col-md-4">
-                                <a href="http://api.yo-momma.io/graphql" target="_blank" rel="noopener noreferrer" class="gs-doc-link">
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <a href="https://api.yo-momma.io/graphql/playground/" target="_blank" rel="noopener noreferrer" class="gs-doc-link">
                                     <img src="./assets/GraphQL_logo.png" alt="GraphQL" class="gs-doc-img">
                                     <span>GraphQL Playground</span>
                                     <i class="fa-solid fa-arrow-up-right-from-square ms-1 fa-xs"></i>
@@ -388,7 +576,7 @@ application/json"</code></pre>
                     </button>
                 </div>
                 <div class="gs-footer-links">
-                    <a href="http://api.yo-momma.io/api/swagger/" class="btn gs-link-btn" target="_blank" rel="noopener">
+                    <a href="https://api.yo-momma.io/api/swagger/" class="btn gs-link-btn" target="_blank" rel="noopener">
                         <img src="./assets/swagger_icon.png" alt="" class="gs-link-icon"> Swagger
                     </a>
                     <a href="https://www.postman.com/terryabrooksjr/the-roast-api-yo-mama-jokes/overview"

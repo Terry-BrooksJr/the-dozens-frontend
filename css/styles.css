@@ -1208,8 +1208,30 @@ main {
   font-family: 'Courier New', monospace;
 }
 
-.gs-method-get  { background: #4ade80; color: #000; }
-.gs-method-post { background: #60a5fa; color: #000; }
+.gs-method-get {
+  background: #4ade80;
+  color: #000;
+}
+
+.gs-method-post {
+  background: #60a5fa;
+  color: #000;
+}
+
+.gs-method-put {
+  background: #fbbf24;
+  color: #000;
+}
+
+.gs-method-patch {
+  background: #c4b5fd;
+  color: #000;
+}
+
+.gs-method-delete {
+  background: #f87171;
+  color: #000;
+}
 
 /* Code blocks */
 .gs-block-label {

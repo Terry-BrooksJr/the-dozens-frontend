@@ -7,10 +7,9 @@ This directory contains custom-styled error pages that match The Dozens frontend
 ### 404.html - Page Not Found
 - **When it's used**: When a requested page or resource doesn't exist
 - **Features**:
-  - Random joke functionality via API
-  - Helpful navigation links
-  - Responsive design matching main site
-  - Yo mama joke theming
+  - Full-screen illustrated background (`assets/404-bg.png`)
+  - A "Go Home" link back to the homepage
+  - Self-contained: no scripts and no API calls
 
 ### 500.html - Internal Server Error
 - **When it's used**: When the server encounters an internal error
@@ -30,8 +29,8 @@ This directory contains custom-styled error pages that match The Dozens frontend
 
 ## Implementation
 
-### Apache (.htaccess)
-The `.htaccess` file is included with proper ErrorDocument directives:
+### Apache (httpd.conf)
+The bundled `httpd.conf` (used by the Docker image) sets the ErrorDocument directives:
 ```apache
 ErrorDocument 403 /403.html
 ErrorDocument 404 /404.html
@@ -39,7 +38,7 @@ ErrorDocument 500 /500.html
 ```
 
 ### Nginx
-Use the `nginx-error-config.conf` file as a reference for your nginx configuration:
+If you serve the site with nginx instead, the equivalent directives are:
 ```nginx
 error_page 403 /403.html;
 error_page 404 /404.html;
@@ -61,7 +60,7 @@ error_page 500 502 503 504 /500.html;
 - Progressive enhancement (works without JavaScript)
 
 ### Interactive Features
-- **404 Page**: Fetches random jokes from the API with fallback content
+- **404 Page**: Static page with a "Go Home" link
 - **500 Page**: Provides emergency joke collection when API is unavailable
 - **403 Page**: Offers access-themed jokes and helpful guidance
 - All pages include hover effects and animations on supported devices
@@ -69,9 +68,11 @@ error_page 500 502 503 504 /500.html;
 ## Customization
 
 ### API Configuration
-The API base URL can be configured via the meta tag:
+None of the error pages call the API: the 500 page's jokes are bundled in the page so
+it works while the API is down. The 403 and 500 pages still carry the site-wide meta
+tag, which `docker-entrypoint.sh` rewrites from `API_BASE_URL`:
 ```html
-<meta name="api-base-url" content="http://api.yo-momma.io">
+<meta name="api-base-url" content="https://api.yo-momma.io">
 ```
 
 ### Joke Collections

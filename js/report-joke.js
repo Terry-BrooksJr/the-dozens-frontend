@@ -17,57 +17,50 @@ document.addEventListener('allModalsLoaded', function () {
     const submitBtn = document.getElementById('submit-report');
     const alertContainer = document.getElementById('form-alerts');
 
-    // Set of valid reference_id strings fetched from the API.
-    // null  → API not yet loaded (or failed); skip set-membership check.
-    // Set   → API succeeded; submitted value MUST be a member.
+    // -------------------------------------------------------------------------
+    // Reference ID autocomplete (server-side search)
+    // -------------------------------------------------------------------------
+    // GET /api/v2.0.0/insults/reference-ids/?search=<term> returns the first
+    // page (10) of active IDs containing the term. Asking the server per
+    // keystroke keeps each response small however many jokes exist, instead
+    // of downloading every ID up front. jQuery UI's `delay` debounces typing
+    // and its request counter drops responses that arrive out of order.
+    //
+    // The results are also filtered here, so an API that doesn't support
+    // `search` yet can never suggest an ID that doesn't match.
+    const matchesTerm = (term) => (id) => id.toLowerCase().includes(term.toLowerCase());
 
-    // -------------------------------------------------------------------------
-    // Populate reference ID dropdown from API
-    // -------------------------------------------------------------------------
-    let validReferenceIds = null;
-    let referenceIdsCache = [];
+    async function searchReferenceIds(term) {
+        const page = await window.dozensAPI.getReferenceIds({ search: term });
+        const ids = Array.isArray(page?.results) ? page.results : [];
+        return ids.filter(matchesTerm(term));
+    }
+
     let autocompleteInitialized = false;
 
-    const getReferenceIds = async () => {
-        try {
-            const response = await fetch('https://api.yo-momma.io/insults/reference-ids/');
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            return Array.isArray(data.reference_ids) ? data.reference_ids : [];
-        } catch (error) {
-            console.warn('[ReportJoke] Could not load reference IDs:', error);
-            return [];
-        }
-    };
-
-    async function initializeReferenceIds() {
+    function initializeReferenceIds() {
         if (autocompleteInitialized) return;
-        try {
-            const ids = await getReferenceIds();   // ids is now an array of strings
-            validReferenceIds = new Set(ids);
-            referenceIdsCache = Array.isArray(ids) ? ids : [];
-
-            const autoCompleteInput = $('#id_insult_reference_id');
-            if (!autoCompleteInput.length) {
-                console.warn('[ReportJoke] Autocomplete input not found. Skipping autocomplete initialization.');
-                return;
-            }
-
-            autoCompleteInput.autocomplete({
-                source: function (request, response) {
-                    const term = request.term.toLowerCase();
-                    response(referenceIdsCache.filter(item => item.toLowerCase().includes(term)));
-
-                },
-                minLength: 1,
-                delay: 100,
-                appendTo: '#report-a-joke-modal'
-            });
-            console.log(`[ReportJoke] Autocomplete initialized with ${referenceIdsCache.length} reference IDs.`);
-            autocompleteInitialized = true;
-        } catch (error) {
-            console.warn('[ReportJoke] Failed to initialize autocomplete:', error);
+        const autoCompleteInput = $('#id_insult_reference_id');
+        if (!autoCompleteInput.length || typeof autoCompleteInput.autocomplete !== 'function') {
+            console.warn('[ReportJoke] Autocomplete unavailable. Skipping autocomplete initialization.');
+            return;
         }
+
+        autoCompleteInput.autocomplete({
+            source: function (request, response) {
+                searchReferenceIds(request.term.trim())
+                    .then(response)
+                    .catch(error => {
+                        console.warn('[ReportJoke] Reference ID search failed:', error);
+                        response([]);
+                    });
+            },
+            minLength: 2,
+            delay: 250,
+            appendTo: '#report-a-joke-modal'
+        });
+        autocompleteInitialized = true;
+        console.log('[ReportJoke] Reference ID autocomplete initialized (server-side search).');
     }
     $(document).on('shown.bs.modal', '#report-a-joke-modal', initializeReferenceIds);
     // -------------------------------------------------------------------------
@@ -147,6 +140,9 @@ document.addEventListener('allModalsLoaded', function () {
         submitBtn.disabled = true;
 
         const data = Object.fromEntries(new FormData(form));
+        // Whether the ID exists is left to the API: reference-ID searches are
+        // cached for up to 10 minutes, so a client-side miss can be stale.
+        // An unknown ID comes back as a 400 and shows on the ID field.
         const errors = validateForm(data);
 
         if (errors.length > 0) {
@@ -156,7 +152,7 @@ document.addEventListener('allModalsLoaded', function () {
         }
 
         try {
-            const response = await window.dozensAPI.reportJoke(data);
+            const response = await window.dozensAPI.reportJoke(buildPayload(data));
 
             if (response.status === 'SUCCESS') {
                 const githubUrl = response.github_url;
@@ -188,27 +184,44 @@ document.addEventListener('allModalsLoaded', function () {
             }
         } catch (error) {
             console.error('[ReportJoke] Submission error:', error);
+            resetSubmitButton();
+            // 400: the API rejected the report; show its reasons on the form.
+            if (error.status === 400 && error.data?.errors) {
+                showErrors(serverErrors(error.data.errors));
+                return;
+            }
             Swal.fire({
                 icon: 'error',
                 title: 'Submission Failed',
-                text: 'Failed to submit your report. Please try again later.',
+                text: failureMessage(error),
                 confirmButtonColor: '#770071'
             });
-            resetSubmitButton();
         }
     });
 
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+    function failureMessage(error) {
+        // 422: a valid report, but the review ticket couldn't be opened.
+        if (error.status === 422) {
+            return 'Your report was valid, but we could not open a review ticket right now. Please try again later.';
+        }
+        // 429: reports have their own hourly limit (each opens a GitHub issue).
+        if (error.status === 429) {
+            const minutes = error.retryAfter ? Math.ceil(error.retryAfter / 60) : null;
+            const wait = minutes ? `in ${minutes} minute${minutes === 1 ? '' : 's'}` : 'later';
+            return `You've sent as many reports as we can take for now. Please try again ${wait}.`;
+        }
+        return 'Failed to submit your report. Please try again later.';
+    }
+
     function validateForm(data) {
         const errors = [];
 
         const refId = data.insult_reference_id?.trim();
         if (!refId) {
             errors.push({ field: 'id_insult_reference_id', message: 'Insult Reference ID is required' });
-        } else if (validReferenceIds !== null && !validReferenceIds.has(refId)) {
-            errors.push({ field: 'id_insult_reference_id', message: 'That Reference ID was not found. Please select a valid ID from the list.' });
         }
         if (!data.review_type) {
             errors.push({ field: 'id_review_type', message: 'Please select a review type' });
@@ -228,10 +241,52 @@ document.addEventListener('allModalsLoaded', function () {
             errors.push({ field: 'id_reporter_email', message: 'Email address is required if you want to be contacted' });
         }
 
-        if (data.rationale_for_review && data.rationale_for_review.length < 70) {
+        if ((data.rationale_for_review || '').trim().length < 70) {
             errors.push({ field: 'id_rationale_for_review', message: 'Please ensure your review reason is 70 characters or more' });
         }
 
+        return errors;
+    }
+
+    /**
+     * JSON body for POST /api/v2.0.0/reports/. Checkboxes become booleans.
+     * Names are sent only when the report isn't anonymous (the API stores
+     * whatever it receives), and the email only when the reporter asked to be
+     * contacted. Fields left undefined are dropped by JSON.stringify.
+     */
+    function buildPayload(data) {
+        const anonymous = data.anonymous === 'on';
+        const wantsContact = data.post_review_contact_desired === 'on';
+        const optional = text => (text || '').trim() || undefined;
+        return {
+            insult_reference_id: data.insult_reference_id.trim(),
+            review_type: data.review_type,
+            anonymous,
+            post_review_contact_desired: wantsContact,
+            rationale_for_review: data.rationale_for_review.trim(),
+            reporter_first_name: anonymous ? undefined : optional(data.reporter_first_name),
+            reporter_last_name: anonymous ? undefined : optional(data.reporter_last_name),
+            reporter_email: wantsContact ? optional(data.reporter_email) : undefined
+        };
+    }
+
+    /**
+     * Turn the API's {"errors": {field: [messages]}} into form errors.
+     * Field errors attach to their input; the rest (non_field_errors) are
+     * shown in the alert. "Invalid Insult ID" belongs to the ID field.
+     */
+    function serverErrors(apiErrors) {
+        const errors = [];
+        Object.entries(apiErrors).forEach(([field, messages]) => {
+            [].concat(messages).forEach(message => {
+                const text = String(message);
+                if (field === 'non_field_errors' && /insult id/i.test(text)) {
+                    errors.push({ field: 'id_insult_reference_id', message: text });
+                } else {
+                    errors.push({ field: `id_${field}`, message: text });
+                }
+            });
+        });
         return errors;
     }
 
@@ -245,7 +300,12 @@ document.addEventListener('allModalsLoaded', function () {
                 if (feedback) feedback.textContent = message;
             }
         });
-        showAlert('error', 'Please correct the errors below and try again.');
+        // Errors with no matching input (e.g. non_field_errors) go in the alert.
+        const unplaced = errors
+            .filter(({ field }) => !document.getElementById(field))
+            .map(({ message }) => message);
+        const summary = unplaced.length ? ` ${unplaced.join(' ')}` : '';
+        showAlert('error', `Please correct the errors below and try again.${summary}`);
     }
 
     function showAlert(type, message) {
@@ -253,9 +313,11 @@ document.addEventListener('allModalsLoaded', function () {
         const icon = type === 'success' ? '✓' : '⚠️';
         alertContainer.innerHTML = `
             <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-                <strong>${icon}</strong> ${message}
+                <strong>${icon}</strong> <span class="alert-message"></span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>`;
+        // textContent, not innerHTML: the message can include API text.
+        alertContainer.querySelector('.alert-message').textContent = message;
     }
 
     function resetSubmitButton() {

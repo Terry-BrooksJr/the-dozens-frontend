@@ -1110,7 +1110,7 @@ class MonitoringSwitcher {
       highlight: {
         title: 'Observability',
         text: 'Highlight.io',
-        img: 'https://nyc3.digitaloceanspaces.com/yo-momma/static/assets/highlight_logo.png',
+        img: './assets/highlight_logo.png',
         linkText: 'More on Highlight.io',
         linkHref: 'https://highlight.io/',
         desc: 'Prometheus and Highlight.io work together to keep The Dozens API reliable and transparent. Highlight.io captures logs, traces, and front-end events for end-to-end visibility.',
@@ -1118,7 +1118,7 @@ class MonitoringSwitcher {
       prom: {
         title: 'Monitoring',
         text: 'Prometheus',
-        img: 'https://nyc3.digitaloceanspaces.com/yo-momma/static/assets/prom_logo.png',
+        img: './assets/prom_logo.png',
         linkText: 'More on Prometheus',
         linkHref: 'https://prometheus.io/',
         desc: 'Prometheus and Highlight.io work together to keep The Dozens API reliable and transparent. Prometheus collects metrics (latency, request counts, cache hits, error rates) so performance can be tracked and tuned.',

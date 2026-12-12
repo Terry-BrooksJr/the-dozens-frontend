@@ -36,23 +36,6 @@ document.addEventListener('allModalsLoaded', function () {
         return ids.filter(matchesTerm(term));
     }
 
-    /**
-     * Is `refId` the ID of an active joke?
-     * Returns true/false, or null when it can't tell (network error, or an
-     * API that ignored `search`); then the server's validation decides.
-     */
-    async function referenceIdExists(refId) {
-        try {
-            const page = await window.dozensAPI.getReferenceIds({ search: refId });
-            const ids = Array.isArray(page?.results) ? page.results : [];
-            if (!ids.every(matchesTerm(refId))) return null; // `search` was ignored
-            return ids.includes(refId);
-        } catch (error) {
-            console.warn('[ReportJoke] Could not verify reference ID:', error);
-            return null;
-        }
-    }
-
     let autocompleteInitialized = false;
 
     function initializeReferenceIds() {
@@ -157,12 +140,10 @@ document.addEventListener('allModalsLoaded', function () {
         submitBtn.disabled = true;
 
         const data = Object.fromEntries(new FormData(form));
+        // Whether the ID exists is left to the API: reference-ID searches are
+        // cached for up to 10 minutes, so a client-side miss can be stale.
+        // An unknown ID comes back as a 400 and shows on the ID field.
         const errors = validateForm(data);
-
-        const refId = data.insult_reference_id?.trim();
-        if (refId && (await referenceIdExists(refId)) === false) {
-            errors.unshift({ field: 'id_insult_reference_id', message: 'That Reference ID was not found. Please select a valid ID from the list.' });
-        }
 
         if (errors.length > 0) {
             showErrors(errors);
@@ -249,7 +230,7 @@ document.addEventListener('allModalsLoaded', function () {
             errors.push({ field: 'id_reporter_email', message: 'Email address is required if you want to be contacted' });
         }
 
-        if (data.rationale_for_review && data.rationale_for_review.length < 70) {
+        if ((data.rationale_for_review || '').trim().length < 70) {
             errors.push({ field: 'id_rationale_for_review', message: 'Please ensure your review reason is 70 characters or more' });
         }
 
@@ -257,20 +238,24 @@ document.addEventListener('allModalsLoaded', function () {
     }
 
     /**
-     * JSON body for POST /api/v2.0.0/reports/: checkboxes become booleans and
-     * empty optional fields become undefined, which JSON.stringify leaves out.
+     * JSON body for POST /api/v2.0.0/reports/. Checkboxes become booleans.
+     * Names are sent only when the report isn't anonymous (the API stores
+     * whatever it receives), and the email only when the reporter asked to be
+     * contacted. Fields left undefined are dropped by JSON.stringify.
      */
     function buildPayload(data) {
+        const anonymous = data.anonymous === 'on';
+        const wantsContact = data.post_review_contact_desired === 'on';
         const optional = text => (text || '').trim() || undefined;
         return {
             insult_reference_id: data.insult_reference_id.trim(),
             review_type: data.review_type,
-            anonymous: data.anonymous === 'on',
-            post_review_contact_desired: data.post_review_contact_desired === 'on',
-            rationale_for_review: data.rationale_for_review,
-            reporter_first_name: optional(data.reporter_first_name),
-            reporter_last_name: optional(data.reporter_last_name),
-            reporter_email: optional(data.reporter_email)
+            anonymous,
+            post_review_contact_desired: wantsContact,
+            rationale_for_review: data.rationale_for_review.trim(),
+            reporter_first_name: anonymous ? undefined : optional(data.reporter_first_name),
+            reporter_last_name: anonymous ? undefined : optional(data.reporter_last_name),
+            reporter_email: wantsContact ? optional(data.reporter_email) : undefined
         };
     }
 

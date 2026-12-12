@@ -177,15 +177,16 @@ await dozensAPI.reportJoke({
 ### Errors
 
 Every method returns a Promise of the parsed JSON body (`null` for `204 No Content`).
-A non-2xx response rejects with a `DozensAPIError` carrying `status` and `data`
-(the parsed error body):
+A non-2xx response rejects with a `DozensAPIError` carrying `status`, `data`
+(the parsed error body) and `retryAfter` (seconds to wait, from the `Retry-After`
+header on a `429`; otherwise `null`):
 
 ```javascript
 try {
     await dozensAPI.reportJoke(payload);
 } catch (error) {
     if (error.status === 400) console.log(error.data.errors);   // reasons, by field
-    if (error.status === 429) console.log('Rate limited; see the Retry-After header');
+    if (error.status === 429) console.log(`Rate limited; retry in ${error.retryAfter}s`);
 }
 ```
 

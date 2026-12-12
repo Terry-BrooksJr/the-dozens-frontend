@@ -12,13 +12,15 @@
  * Error thrown for any non-2xx response.
  * `status` is the HTTP status; `data` is the parsed JSON body (or null),
  * e.g. {"status": "FAILED", "errors": {...}} from POST /reports/.
+ * `retryAfter` is the Retry-After header in seconds (set on a 429), or null.
  */
 class DozensAPIError extends Error {
-    constructor(status, statusText, data) {
+    constructor(status, statusText, data, retryAfter = null) {
         super(data?.detail || `API Error: ${status} ${statusText}`);
         this.name = 'DozensAPIError';
         this.status = status;
         this.data = data;
+        this.retryAfter = retryAfter;
     }
 }
 
@@ -70,7 +72,15 @@ class DozensAPIClient {
             }
 
             if (!response.ok) {
-                throw new DozensAPIError(response.status, response.statusText, data);
+                // Cross-origin, the browser shows Retry-After only because the
+                // API lists it in Access-Control-Expose-Headers.
+                const retryAfter = Number.parseInt(response.headers.get('Retry-After'), 10);
+                throw new DozensAPIError(
+                    response.status,
+                    response.statusText,
+                    data,
+                    Number.isNaN(retryAfter) ? null : retryAfter
+                );
             }
             return data;
         } catch (error) {

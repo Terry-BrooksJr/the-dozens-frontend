@@ -508,13 +508,20 @@ application/json"</code></pre>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="gs-rate-card gs-rate-card-auth">
+                                    <div class="gs-rate-number">12</div>
+                                    <div class="gs-rate-label">req/min<br><small>Authenticated</small></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="gs-rate-card">
                                     <div class="gs-rate-number">No limit</div>
                                     <div class="gs-rate-label">Random jokes<br><small>&amp; reference IDs</small></div>
                                 </div>
                             </div>
                         </div>
-                        <p class="text-muted">The anonymous limit applies to most endpoints; requests sent with a token don't count
-                            against it. Over the limit, the API answers <code>429 Too Many Requests</code> with a
+                        <p class="text-muted">Anonymous requests are counted by IP address, and requests sent with a token
+                            per user. GET responses are cached for up to 10 minutes, and a cached response doesn't count.
+                            Over the limit, the API answers <code>429 Too Many Requests</code> with a
                             <code>Retry-After</code> header.</p>
 
                         <h5 class="gs-section-title">Explore the Docs</h5>

@@ -403,9 +403,10 @@
                                                 <div id="feature-rate-limiting" class="accordion-collapse collapse"
                                                      aria-labelledby="headingThree" data-bs-parent="#key-features-accordion">
                                                     <div class="accordion-body">
-                                                        Anonymous requests are limited to 4 per minute on most endpoints, which keeps the API
-                                                        responsive for everyone. Random jokes and reference-ID lookups aren't limited. Over the
-                                                        limit, the API answers 429 with a Retry-After header telling you when to try again.
+                                                        Anonymous requests are limited to 4 per minute and signed-in users to 12 per minute,
+                                                        which keeps the API responsive for everyone. Random jokes and reference-ID lookups aren't
+                                                        limited. Over the limit, the API answers 429 with a Retry-After header telling you when
+                                                        to try again.
                                                     </div>
                                                 </div>
                                             </div>

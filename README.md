@@ -191,9 +191,14 @@ try {
 
 ### Rate limits
 
-Anonymous requests are limited to **4 per minute** on most endpoints. Random jokes
-and reference-ID lookups aren't limited, and requests with a token don't count
-against the anonymous limit. Over the limit, the API returns `429` with `Retry-After`.
+| Caller | Limit |
+|--------|-------|
+| Anonymous (counted by IP address) | 4 requests per minute |
+| Signed in with a token (counted per user) | 12 requests per minute |
+
+Random jokes and reference-ID lookups aren't limited. GET responses are cached for
+up to 10 minutes, and a cached response doesn't count. Over the limit, the API
+returns `429` with `Retry-After`.
 
 ## 🎨 Customization
 

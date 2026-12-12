@@ -15,7 +15,7 @@
  */
 class DozensAPIError extends Error {
     constructor(status, statusText, data) {
-        super((data && data.detail) || `API Error: ${status} ${statusText}`);
+        super(data?.detail || `API Error: ${status} ${statusText}`);
         this.name = 'DozensAPIError';
         this.status = status;
         this.data = data;
@@ -31,7 +31,7 @@ function resolveAPIBaseURL() {
     const fallback = 'https://api.yo-momma.io';
     if (typeof document === 'undefined') return fallback;
     const meta = document.querySelector('meta[name="api-base-url"]');
-    return (meta && meta.content) || fallback;
+    return meta?.content || fallback;
 }
 
 class DozensAPIClient {

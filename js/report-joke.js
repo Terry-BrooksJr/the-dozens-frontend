@@ -258,21 +258,20 @@ document.addEventListener('allModalsLoaded', function () {
 
     /**
      * JSON body for POST /api/v2.0.0/reports/: checkboxes become booleans and
-     * empty optional fields are left out.
+     * empty optional fields become undefined, which JSON.stringify leaves out.
      */
     function buildPayload(data) {
-        const payload = {
+        const optional = text => (text || '').trim() || undefined;
+        return {
             insult_reference_id: data.insult_reference_id.trim(),
             review_type: data.review_type,
             anonymous: data.anonymous === 'on',
             post_review_contact_desired: data.post_review_contact_desired === 'on',
-            rationale_for_review: data.rationale_for_review
+            rationale_for_review: data.rationale_for_review,
+            reporter_first_name: optional(data.reporter_first_name),
+            reporter_last_name: optional(data.reporter_last_name),
+            reporter_email: optional(data.reporter_email)
         };
-        ['reporter_first_name', 'reporter_last_name', 'reporter_email'].forEach(field => {
-            const value = data[field]?.trim();
-            if (value) payload[field] = value;
-        });
-        return payload;
     }
 
     /**

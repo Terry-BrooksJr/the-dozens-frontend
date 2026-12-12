@@ -193,10 +193,7 @@ document.addEventListener('allModalsLoaded', function () {
             Swal.fire({
                 icon: 'error',
                 title: 'Submission Failed',
-                // 422: valid report, but the review ticket couldn't be opened.
-                text: error.status === 422
-                    ? 'Your report was valid, but we could not open a review ticket right now. Please try again later.'
-                    : 'Failed to submit your report. Please try again later.',
+                text: failureMessage(error),
                 confirmButtonColor: '#770071'
             });
         }
@@ -205,6 +202,20 @@ document.addEventListener('allModalsLoaded', function () {
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+    function failureMessage(error) {
+        // 422: a valid report, but the review ticket couldn't be opened.
+        if (error.status === 422) {
+            return 'Your report was valid, but we could not open a review ticket right now. Please try again later.';
+        }
+        // 429: reports have their own hourly limit (each opens a GitHub issue).
+        if (error.status === 429) {
+            const minutes = error.retryAfter ? Math.ceil(error.retryAfter / 60) : null;
+            const wait = minutes ? `in ${minutes} minute${minutes === 1 ? '' : 's'}` : 'later';
+            return `You've sent as many reports as we can take for now. Please try again ${wait}.`;
+        }
+        return 'Failed to submit your report. Please try again later.';
+    }
+
     function validateForm(data) {
         const errors = [];
 

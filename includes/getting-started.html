@@ -498,14 +498,20 @@ application/json"</code></pre>
                         <div class="row g-3 mb-3">
                             <div class="col-6 col-md-3">
                                 <div class="gs-rate-card">
-                                    <div class="gs-rate-number">4</div>
+                                    <div class="gs-rate-number">60</div>
                                     <div class="gs-rate-label">req/min<br><small>Anonymous</small></div>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="gs-rate-card gs-rate-card-auth">
-                                    <div class="gs-rate-number">12</div>
+                                    <div class="gs-rate-number">120</div>
                                     <div class="gs-rate-label">req/min<br><small>Authenticated</small></div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="gs-rate-card">
+                                    <div class="gs-rate-number">5</div>
+                                    <div class="gs-rate-label">req/min<br><small>Log in, sign-up &amp; password reset</small></div>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
@@ -516,7 +522,8 @@ application/json"</code></pre>
                             </div>
                         </div>
                         <p class="text-muted">Anonymous requests are counted by IP address, and requests sent with a token
-                            per user. GET responses are cached for up to 10 minutes, and a cached response doesn't count.
+                            per user. Joke reports are limited to 10 an hour, since each one opens a GitHub issue.
+                            GET responses are cached for up to 10 minutes, and a cached response doesn't count.
                             Over the limit, the API answers <code>429 Too Many Requests</code> with a
                             <code>Retry-After</code> header.</p>
 

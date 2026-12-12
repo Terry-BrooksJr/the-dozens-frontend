@@ -192,10 +192,12 @@ try {
 
 ### Rate limits
 
-| Caller | Limit |
-|--------|-------|
-| Anonymous (counted by IP address) | 4 requests per minute |
-| Signed in with a token (counted per user) | 12 requests per minute |
+| Requests | Limit |
+|----------|-------|
+| Anonymous (counted by IP address) | 60 per minute |
+| Signed in with a token (counted per user) | 120 per minute |
+| Log in, sign-up, password reset and change (shared) | 5 per minute |
+| Joke reports (each opens a GitHub issue) | 10 per hour |
 
 Random jokes and reference-ID lookups aren't limited. GET responses are cached for
 up to 10 minutes, and a cached response doesn't count. Over the limit, the API

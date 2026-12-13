@@ -66,18 +66,12 @@ document.addEventListener('allModalsLoaded', function () {
     // -------------------------------------------------------------------------
     // Modal trigger
     // -------------------------------------------------------------------------
-    const reportTrigger = document.getElementById('reportAJokeTrigger');
-    if (reportTrigger) {
-        reportTrigger.addEventListener('click', function (e) {
-            e.preventDefault();
-            const bootstrapModal = new bootstrap.Modal(modal, {
-                backdrop: true,
-                keyboard: true,
-                focus: true
-            });
-            bootstrapModal.show();
-        });
-    }
+    // The menu link's data-bs-toggle/data-bs-target attributes open this modal;
+    // don't add a click handler that opens it too. Bootstrap's handler runs
+    // first (it listens on document in the capture phase), so a second
+    // `new bootstrap.Modal(...).show()` stacks another backdrop, and closing the
+    // modal removes only one of them: the one left over blocks every click.
+    // Where JS must open a modal, use bootstrap.Modal.getOrCreateInstance().
 
     // -------------------------------------------------------------------------
     // Anonymous checkbox — toggle required state on name fields
@@ -171,11 +165,6 @@ document.addEventListener('allModalsLoaded', function () {
                                <a href="${githubUrl}" target="_blank" rel="noopener">${githubUrl}</a>`,
                         confirmButtonText: 'Got it',
                         confirmButtonColor: '#770071'
-                    }).then(() => {
-                        document.body.classList.remove('modal-open');
-                        document.body.style.overflow = '';
-                        document.body.style.paddingRight = '';
-                        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
                     });
                 }, { once: true });
                 if (modalInstance) modalInstance.hide();
